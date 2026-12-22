@@ -157,7 +157,7 @@ backup_stow_targets() {
     "${HOME}/.config/nano"
     "${HOME}/.config/rofi"
     "${HOME}/.config/waybar"
-    "${HOME}/.config/yazi"
+    "${HOME}/.config/yazi/theme.toml"
     "${HOME}/.config/shell/common.sh"
     "${HOME}/.tmux.conf"
     "${HOME}/.bashrc"

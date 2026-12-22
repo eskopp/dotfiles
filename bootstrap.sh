@@ -42,9 +42,11 @@ if [[ -d "${INSTALL_DIR}/.git" ]]; then
     exit 1
   fi
   git -C "${INSTALL_DIR}" fetch origin "${REF}"
-  git -C "${INSTALL_DIR}" checkout "${REF}"
-  if git -C "${INSTALL_DIR}" symbolic-ref -q HEAD >/dev/null; then
+  if git -C "${INSTALL_DIR}" show-ref -q --verify "refs/heads/${REF}"; then
+    git -C "${INSTALL_DIR}" checkout "${REF}"
     git -C "${INSTALL_DIR}" merge --ff-only FETCH_HEAD
+  else
+    git -C "${INSTALL_DIR}" checkout --detach FETCH_HEAD
   fi
 else
   if [[ -e "${INSTALL_DIR}" ]]; then
