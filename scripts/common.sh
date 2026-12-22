@@ -31,11 +31,9 @@ ensure_base_dirs() {
   mkdir -p \
     "${HOME}/.config" \
     "${HOME}/.config/wallpapers" \
-    "${HOME}/.config/Code - OSS/User" \
     "${HOME}/.config/dunst/dunstrc.d" \
     "${HOME}/.config/btop/themes" \
     "${HOME}/.local/bin" \
-    "${HOME}/.vscode-oss/extensions" \
     "${HOME}/Pictures/Screenshots"
 }
 
@@ -151,17 +149,16 @@ backup_stow_targets() {
     "${HOME}/.config/alacritty"
     "${HOME}/.config/dunst/dunstrc"
     "${HOME}/.config/btop"
-    "${HOME}/.config/emacs"
     "${HOME}/.config/fastfetch"
     "${HOME}/.config/foot"
     "${HOME}/.config/kitty"
     "${HOME}/.config/hypr"
     "${HOME}/.config/imv"
     "${HOME}/.config/nano"
-    "${HOME}/.config/nvim"
     "${HOME}/.config/rofi"
     "${HOME}/.config/waybar"
-    "${HOME}/.config/Code - OSS/User"
+    "${HOME}/.config/yazi/theme.toml"
+    "${HOME}/.config/shell/common.sh"
     "${HOME}/.tmux.conf"
     "${HOME}/.bashrc"
     "${HOME}/.zprofile"
@@ -201,7 +198,7 @@ stow_packages() {
   local home_packages=()
   local local_packages=()
 
-  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi waybar yazi; do
+  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi shell waybar yazi; do
     [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
   done
 
@@ -221,7 +218,7 @@ unstow_packages() {
   local home_packages=()
   local local_packages=()
 
-  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi waybar yazi; do
+  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi shell waybar yazi; do
     [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
   done
 

@@ -26,7 +26,10 @@ install_required_packages() {
     hyprland \
     hyprpaper \
     hyprlock \
-    hyprpolkitagent \
+    polkit-gnome \
+    gnome-keyring \
+    uwsm \
+    neovim \
     xdg-desktop-portal-hyprland \
     xdg-desktop-portal-gtk \
     waybar \

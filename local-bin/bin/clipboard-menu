@@ -9,8 +9,7 @@ set -e
 [[ $rofi_status -eq 1 || -z "${selection:-}" ]] && exit 0
 [[ $rofi_status -ne 0 && $rofi_status -ne 10 ]] && exit 0
 
-decoded="$(cliphist decode <<<"$selection")"
-printf '%s' "$decoded" | wl-copy
+cliphist decode <<<"$selection" | wl-copy
 
 if command -v notify-send >/dev/null 2>&1; then
   notify-send "Clipboard" "Entry copied to clipboard"
