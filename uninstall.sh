@@ -15,10 +15,6 @@ remove_empty_dirs() {
     "${HOME}/.config/fastfetch"
     "${HOME}/.config/foot"
     "${HOME}/.config/kitty"
-    "${HOME}/.config/nvim"
-    "${HOME}/.config/emacs"
-    "${HOME}/.config/Code - OSS/User"
-    "${HOME}/.vscode-oss/extensions"
     "${HOME}/.local/bin"
   )
 
@@ -37,7 +33,6 @@ remove_empty_dirs() {
 main() {
   prepare_stow_tree
   unstow_packages
-
 
   remove_empty_dirs
   rm -rf "${STOW_BUILD_DIR}"

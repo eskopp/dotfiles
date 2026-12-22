@@ -37,8 +37,15 @@ mkdir -p "$(dirname "${INSTALL_DIR}")"
 
 if [[ -d "${INSTALL_DIR}/.git" ]]; then
   echo "[bootstrap] Updating existing repo in ${INSTALL_DIR} ..."
-  git -C "${INSTALL_DIR}" fetch --depth 1 origin "${REF}"
-  git -C "${INSTALL_DIR}" checkout -f FETCH_HEAD
+  if [[ -n "$(git -C "${INSTALL_DIR}" status --porcelain)" ]]; then
+    echo "[bootstrap] ${INSTALL_DIR} has local changes, commit them first." >&2
+    exit 1
+  fi
+  git -C "${INSTALL_DIR}" fetch origin "${REF}"
+  git -C "${INSTALL_DIR}" checkout "${REF}"
+  if git -C "${INSTALL_DIR}" symbolic-ref -q HEAD >/dev/null; then
+    git -C "${INSTALL_DIR}" merge --ff-only FETCH_HEAD
+  fi
 else
   if [[ -e "${INSTALL_DIR}" ]]; then
     echo "[bootstrap] Refusing to overwrite existing path: ${INSTALL_DIR}" >&2

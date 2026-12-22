@@ -17,7 +17,6 @@ mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 HISTSIZE=1000000
 SAVEHIST=1000000
 HISTFILE="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/history"
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 setopt APPEND_HISTORY
 setopt SHARE_HISTORY
@@ -32,7 +31,6 @@ alias yay-update="yay -Syu --noconfirm && yay -Sc --noconfirm"
 alias paru-update="paru -Syu && paru -Sc --noconfirm"
 alias pacman-update="sudo pacman -Syyu"
 
-
 # NeoVim
 alias neovim="nvim"
 alias vim="nvim"
@@ -42,11 +40,13 @@ alias please="sudo"
 
 # VPN
 alias vpn-on='sudo openconnect --protocol=anyconnect --authgroup="mfa-full+IPv6" -b vpn2x.tu-ilmenau.de'
-alias vpn-status='ip addr show tun0 2>/dev/null || echo "tun0 is not up."'
-alias vpn-off='sudo pkill -SIGINT openconnect'
 
 # Display / screen helpers
-alias fixscreen='hyprctl dispatch dpms off eDP-1 && sleep 1 && hyprctl dispatch dpms on eDP-1'
+fixscreen() {
+    hyprctl dispatch 'hl.dsp.dpms({ action = "disable", monitor = "eDP-1" })'
+    sleep 1
+    hyprctl dispatch 'hl.dsp.dpms({ action = "enable", monitor = "eDP-1" })'
+}
 
 # IPv6 toggle
 ipv6_off() {
@@ -67,7 +67,6 @@ ipv6_on() {
 if command -v zoxide >/dev/null 2>&1; then
     eval "$(zoxide init zsh)"
 fi
-
 
 # zsh-autocomplete (async off prevents /proc/self/fd exhaustion in long sessions)
 zstyle ':autocomplete:*' async off
@@ -140,71 +139,22 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565F89"
 
 alias code='code --no-sandbox'
 
+[[ -r "$HOME/.config/shell/common.sh" ]] && source "$HOME/.config/shell/common.sh"
 [[ -r "$HOME/.config/shell/dev-env.sh" ]] && source "$HOME/.config/shell/dev-env.sh"
+[[ -r "$HOME/.config/shell/local.sh" ]] && source "$HOME/.config/shell/local.sh"
 
-alias vpn-tu='sudo openconnect --protocol=anyconnect --authgroup="mfa-full" --user="josk9243" --no-external-auth --no-xmlpost --no-dtls --script /etc/vpnc/vpnc-script vpn2x.tu-ilmenau.de'
 alias vpn-off='sudo pkill -SIGINT openconnect'
 alias vpn-status='ip addr show tun0 2>/dev/null || echo "tun0 ist nicht aktiv"; ip route get 141.24.1.1 2>/dev/null || true'
 alias calibre='QT_QPA_PLATFORM=xcb calibre'
 export GPG_TTY=$(tty)
 
-# --- Dev paths ---
-
-# zsh: PATH ohne doppelte Einträge
+# PATH without duplicate entries
 typeset -U path PATH
-
-# pipx / Python user tools
-path=("$HOME/.local/bin" $path)
-
-# Rust / Cargo
-path=("$HOME/.cargo/bin" $path)
-
-# Go binaries
 export GOPATH="$HOME/go"
-path=("$GOPATH/bin" $path)
-
-# Java
+export BUN_INSTALL="$HOME/.bun"
 export JAVA_HOME="/usr/lib/jvm/default"
-
-export PATH
-export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
-
-# WLAN-Netze im Umkreis mit Signalstärke, Kanal, Frequenz, Verschlüsselung
-wlanstats() {
-    local iface
-    iface="${1:-$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')}"
-    if [ -z "$iface" ]; then
-        echo "Kein WLAN-Interface gefunden." >&2
-        return 1
-    fi
-    echo "Scanne auf $iface ..." >&2
-    {
-        printf 'SIGNAL\tSSID\tBARS\tCHAN\tFREQ\tSECURITY\tBSSID\n'
-        nmcli -t -m multiline -f SSID,SIGNAL,BARS,CHAN,FREQ,SECURITY,BSSID device wifi list ifname "$iface" --rescan yes \
-        | awk '
-            {
-                c = index($0, ":")
-                key = substr($0, 1, c - 1)
-                val = substr($0, c + 1)
-                if (key == "SSID")          ssid = (val == "" ? "(versteckt)" : val)
-                else if (key == "SIGNAL")   sig = val
-                else if (key == "BARS")     bars = val
-                else if (key == "CHAN")     chan = val
-                else if (key == "FREQ")     freq = val
-                else if (key == "SECURITY") sec = (val == "" ? "offen" : val)
-                else if (key == "BSSID") {
-                    printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", sig, ssid, bars, chan, freq, sec, val
-                }
-            }' \
-        | sort -t$'\t' -k1,1 -rn
-    } | column -t -s $'\t'
-}
-alias wlanstat=wlanstats
+path=("$BUN_INSTALL/bin" "$GOPATH/bin" "$HOME/.cargo/bin" "$HOME/.local/bin" $path)
 
 # bun completions
-[ -s "/home/erik/.bun/_bun" ] && source "/home/erik/.bun/_bun"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 alias zed='zeditor'

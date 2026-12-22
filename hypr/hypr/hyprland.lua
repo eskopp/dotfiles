@@ -61,7 +61,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd([[bash -lc 'eval "$(/usr/bin/gnome-keyring-daemon --start --components=secrets,pkcs11,ssh)"; systemctl --user import-environment GNOME_KEYRING_CONTROL SSH_AUTH_SOCK; dbus-update-activation-environment --systemd GNOME_KEYRING_CONTROL SSH_AUTH_SOCK']])
 
     -- PolicyKit authentication agent
-    hl.exec_cmd("/usr/lib/hyprpolkitagent")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
 
     -- Network manager tray applet
@@ -219,12 +218,10 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
 
 -- File manager
-hl.bind(mainMod .. " + U", hl.dsp.exec_cmd("~/.local/bin/open-from-active-cwd thunar"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(fileManager .. " $HOME"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(fileManager .. " /"))
 
 -- Yazi
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("~/.local/bin/open-from-active-cwd yazi"))
 hl.bind(mainMod .. " + J", hl.dsp.exec_cmd(terminal .. " -e yazi $HOME"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(terminal .. " -e yazi /"))
 
@@ -232,7 +229,7 @@ hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(terminal .. " -e yazi /"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 
 -- Open NeoVim in terminal
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(terminal .. " nvim"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(terminal .. " -e nvim"))
 
 -- Close active window
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -330,16 +327,6 @@ hl.bind(mainMod .. " + MINUS",  hl.dsp.exec_cmd("~/.local/bin/polarshot full"))
 
 -- Restore wallpaper
 hl.bind(mainMod .. " + ssharp", hl.dsp.exec_cmd("pkill hyprpaper; ~/.local/bin/hyprpaper-start"))
-
--- Emacs opacity
-hl.window_rule({
-    name  = "emacs-opacity",
-    match = { class = "^(emacs)$" },
-    opacity = "0.80 override 0.80 override 1.0 override",
-})
-
--- Emacs
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("emacs --no-splash"))
 
 
 ---------------
