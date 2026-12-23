@@ -131,8 +131,6 @@ zstyle ':completion:*:warnings'           format '%F{#F7768E}Nichts gefunden: %d
 
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565F89"
 
-alias code='code --no-sandbox'
-
 [[ -r "$HOME/.config/shell/common.sh" ]] && source "$HOME/.config/shell/common.sh"
 [[ -r "$HOME/.config/shell/dev-env.sh" ]] && source "$HOME/.config/shell/dev-env.sh"
 [[ -r "$HOME/.config/shell/local.sh" ]] && source "$HOME/.config/shell/local.sh"

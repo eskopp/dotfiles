@@ -29,11 +29,9 @@ remove_empty_dirs() {
 }
 
 main() {
-  prepare_stow_tree
   unstow_packages
 
   remove_empty_dirs
-  rm -rf "${STOW_BUILD_DIR}"
 
   info "Done."
   info "Repo-managed stow links were removed."

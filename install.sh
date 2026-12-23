@@ -86,8 +86,7 @@ main() {
 
   bash "${REPO_DIR}/scripts/install_zsh.sh"
 
-  prepare_stow_tree
-  cleanup_stale_dotfiles_symlinks
+  mark_repo_binaries_executable
   backup_stow_targets
   stow_packages
 
