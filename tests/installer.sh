@@ -77,6 +77,17 @@ fi
 [[ -f "${HOME}/.config/hypr/config.lua/local" ]]
 rm -r -- "${HOME}/.config/hypr/config.lua"
 
+mv -- "${HOME}/.config" "${tmp}/linked-config"
+ln -s "${tmp}/linked-config" "${HOME}/.config"
+printf 'linked\n' > "${tmp}/linked-config/hypr/config.lua"
+if (backup_stow_targets); then
+  echo "Expected symlinked ~/.config to be refused" >&2
+  exit 1
+fi
+[[ "$(cat "${tmp}/linked-config/hypr/config.lua")" == linked ]]
+rm -- "${HOME}/.config" "${tmp}/linked-config/hypr/config.lua"
+mv -- "${tmp}/linked-config" "${HOME}/.config"
+
 # shellcheck source=/dev/null
 source "${fixture}/scripts/install_zsh.sh"
 plugin="${HOME}/.oh-my-zsh/custom/plugins/example"
