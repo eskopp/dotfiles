@@ -183,6 +183,11 @@ backup_stow_group() {
 }
 
 backup_stow_targets() {
+  local root
+  for root in "${HOME}/.config" "${HOME}/.local"; do
+    [[ ! -L "${root}" ]] || die "Refusing to work through a symlinked folder: ${root}"
+  done
+
   backup_stow_group "${HOME}/.config" "${CONFIG_PACKAGES[@]}"
   backup_stow_group "${HOME}" "${HOME_PACKAGES[@]}"
   backup_stow_group "${HOME}/.local" "${LOCAL_PACKAGES[@]}"
