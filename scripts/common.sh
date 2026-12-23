@@ -92,11 +92,25 @@ is_repo_managed_symlink() {
   esac
 }
 
+prepare_repo_managed_symlink() {
+  local target="$1"
+  local raw
+
+  is_repo_managed_symlink "${target}" || return 1
+  raw="$(readlink -- "${target}")" || die "Unable to read symlink: ${target}"
+  # GNU Stow does not recognize absolute symlinks as its own.
+  if [[ "${raw}" == /* ]]; then
+    rm -- "${target}" || die "Unable to remove absolute repo symlink: ${target}"
+    info "Removed absolute repo-managed symlink: ${target}"
+  fi
+  return 0
+}
+
 backup_target_if_needed() {
   local target="$1"
   local rel backup_path
   [[ -e "${target}" || -L "${target}" ]] || return 0
-  is_repo_managed_symlink "${target}" && return 0
+  prepare_repo_managed_symlink "${target}" && return 0
 
   if [[ -d "${target}" && ! -L "${target}" ]]; then
     die "Refusing to move an existing directory: ${target}"
@@ -126,7 +140,7 @@ backup_stow_entry() {
     target="${target}/${component}"
 
     if [[ -L "${target}" ]]; then
-      is_repo_managed_symlink "${target}" && return 0
+      prepare_repo_managed_symlink "${target}" && return 0
       if [[ -e "${target}" ]]; then
         die "Refusing to traverse an unmanaged directory symlink: ${target}"
       fi
