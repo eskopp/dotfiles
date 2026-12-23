@@ -13,8 +13,6 @@ remove_empty_dirs() {
     "${HOME}/.config/dunst/dunstrc.d"
     "${HOME}/.config/dunst"
     "${HOME}/.config/fastfetch"
-    "${HOME}/.config/foot"
-    "${HOME}/.config/kitty"
     "${HOME}/.local/bin"
   )
 

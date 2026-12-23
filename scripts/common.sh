@@ -150,8 +150,6 @@ backup_stow_targets() {
     "${HOME}/.config/dunst/dunstrc"
     "${HOME}/.config/btop"
     "${HOME}/.config/fastfetch"
-    "${HOME}/.config/foot"
-    "${HOME}/.config/kitty"
     "${HOME}/.config/hypr"
     "${HOME}/.config/imv"
     "${HOME}/.config/nano"
@@ -198,7 +196,7 @@ stow_packages() {
   local home_packages=()
   local local_packages=()
 
-  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi shell waybar yazi; do
+  for pkg in alacritty btop dunst fastfetch hypr imv nano rofi shell waybar yazi; do
     [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
   done
 
@@ -218,7 +216,7 @@ unstow_packages() {
   local home_packages=()
   local local_packages=()
 
-  for pkg in alacritty btop dunst fastfetch foot hypr imv kitty nano rofi shell waybar yazi; do
+  for pkg in alacritty btop dunst fastfetch hypr imv nano rofi shell waybar yazi; do
     [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
   done
 

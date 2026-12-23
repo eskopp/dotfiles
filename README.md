@@ -19,7 +19,7 @@ The Neovim config lives in [eskopp/neovim](https://github.com/eskopp/neovim).
 
 | Folder | Linked to |
 |---|---|
-| `alacritty`, `btop`, `dunst`, `fastfetch`, `foot`, `hypr`, `imv`, `kitty`, `nano`, `rofi`, `shell`, `waybar`, `yazi` | `~/.config/` |
+| `alacritty`, `btop`, `dunst`, `fastfetch`, `hypr`, `imv`, `nano`, `rofi`, `shell`, `waybar`, `yazi` | `~/.config/` |
 | `bash`, `tmux`, `zsh` | `~/` |
 | `local-bin` | `~/.local/` |
 
