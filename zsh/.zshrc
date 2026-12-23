@@ -85,12 +85,6 @@ elif [ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; 
 fi
 unset ZSH_AUTOSUGGEST_USE_ASYNC
 
-# Optional syntax highlighting
-if [ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
-    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-fi
- 
-
 # ── Tokyo Night Storm Colors ──────────────────────────────────────────────────
 # directories=blue  symlinks=blue  executables=green
 # archives=purple   images=yellow  audio/video=cyan
