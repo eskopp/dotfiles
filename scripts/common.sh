@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STOW_BUILD_DIR="${REPO_DIR}/.stow-build"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 BACKUP_ROOT="${HOME}/.dotfiles-backup"
-BACKUP_DIR="${BACKUP_ROOT}/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR=""
+
+CONFIG_PACKAGES=(alacritty btop dunst fastfetch hypr imv nano rofi shell waybar yazi)
+HOME_PACKAGES=(bash tmux zsh)
+LOCAL_PACKAGES=(local-bin)
 
 info() {
   printf '\033[1;34m[INFO]\033[0m %s\n' "$*"
@@ -31,8 +34,6 @@ ensure_base_dirs() {
   mkdir -p \
     "${HOME}/.config" \
     "${HOME}/.config/wallpapers" \
-    "${HOME}/.config/dunst/dunstrc.d" \
-    "${HOME}/.config/btop/themes" \
     "${HOME}/.local/bin" \
     "${HOME}/Pictures/Screenshots"
 }
@@ -73,11 +74,6 @@ mark_repo_binaries_executable() {
   done < <(find "${bin_dir}" -maxdepth 1 -type f -print0)
 }
 
-prepare_stow_tree() {
-  rm -rf "${STOW_BUILD_DIR}"
-  mark_repo_binaries_executable
-}
-
 is_repo_managed_symlink() {
   local target="$1"
   local resolved=""
@@ -96,137 +92,119 @@ is_repo_managed_symlink() {
   esac
 }
 
-cleanup_stale_dotfiles_symlinks() {
-  # backup_stow_targets() only knows a fixed list of top-level targets, so any
-  # individually-nested symlink stow creates with --no-folding (e.g. a single
-  # file inside a subdirectory) is invisible to it. If the repo ever moves,
-  # those specific symlinks go dangling and stow refuses to touch them since
-  # it doesn't recognize them as its own, aborting the whole restow. Sweep for
-  # any dangling symlink that clearly used to point into a dotfiles checkout
-  # and remove it before stow/backup ever run.
-  local roots=(
-    "${HOME}/.config"
-    "${HOME}/.local"
-    "${HOME}/.oh-my-zsh"
-  )
-  local root link raw
-
-  for root in "${roots[@]}"; do
-    [[ -d "${root}" ]] || continue
-    while IFS= read -r -d '' link; do
-      raw="$(readlink "${link}")"
-      case "${raw}" in
-        *dotfiles/*)
-          rm -f "${link}"
-          info "Removed stale dangling symlink: ${link} -> ${raw}"
-          ;;
-      esac
-    done < <(find "${root}" -xtype l -print0 2>/dev/null)
-  done
-}
-
 backup_target_if_needed() {
   local target="$1"
   local rel backup_path
-
   [[ -e "${target}" || -L "${target}" ]] || return 0
+  is_repo_managed_symlink "${target}" && return 0
 
-  if is_repo_managed_symlink "${target}"; then
-    rm -f "${target}"
-    info "Removed existing repo-managed symlink: ${target}"
-    return 0
+  if [[ -d "${target}" && ! -L "${target}" ]]; then
+    die "Refusing to move an existing directory: ${target}"
+  fi
+
+  if [[ -z "${BACKUP_DIR}" ]]; then
+    mkdir -p "${BACKUP_ROOT}"
+    BACKUP_DIR="$(mktemp -d "${BACKUP_ROOT}/$(date +%Y%m%d-%H%M%S)-XXXXXX")"
   fi
 
   rel="${target#"${HOME}"/}"
   backup_path="${BACKUP_DIR}/${rel}"
   mkdir -p "$(dirname "${backup_path}")"
-  mv "${target}" "${backup_path}"
+  [[ ! -e "${backup_path}" && ! -L "${backup_path}" ]] || die "Backup already exists: ${backup_path}"
+  mv -- "${target}" "${backup_path}"
   info "Backed up conflicting target: ${target} -> ${backup_path}"
 }
 
-backup_stow_targets() {
-  local targets=(
-    "${HOME}/.config/alacritty"
-    "${HOME}/.config/dunst/dunstrc"
-    "${HOME}/.config/btop"
-    "${HOME}/.config/fastfetch"
-    "${HOME}/.config/hypr"
-    "${HOME}/.config/imv"
-    "${HOME}/.config/nano"
-    "${HOME}/.config/rofi"
-    "${HOME}/.config/waybar"
-    "${HOME}/.config/yazi/theme.toml"
-    "${HOME}/.config/shell/common.sh"
-    "${HOME}/.tmux.conf"
-    "${HOME}/.bashrc"
-    "${HOME}/.zprofile"
-    "${HOME}/.zshrc"
-  )
-  local file
+backup_stow_entry() {
+  local target="$1"
+  local remaining="$2"
+  local component
 
-  if [[ -d "${REPO_DIR}/local-bin/bin" ]]; then
-    while IFS= read -r -d '' file; do
-      targets+=("${HOME}/.local/bin/$(basename "${file}")")
-    done < <(find "${REPO_DIR}/local-bin/bin" -maxdepth 1 -type f -print0 | sort -z)
-  fi
+  while [[ "${remaining}" == */* ]]; do
+    component="${remaining%%/*}"
+    remaining="${remaining#*/}"
+    target="${target}/${component}"
 
-  for target in "${targets[@]}"; do
-    backup_target_if_needed "${target}"
+    if [[ -L "${target}" ]]; then
+      is_repo_managed_symlink "${target}" && return 0
+      if [[ -e "${target}" ]]; then
+        die "Refusing to traverse an unmanaged directory symlink: ${target}"
+      fi
+      backup_target_if_needed "${target}"
+      return 0
+    fi
+
+    [[ -e "${target}" ]] || return 0
+    if [[ ! -d "${target}" ]]; then
+      backup_target_if_needed "${target}"
+      return 0
+    fi
   done
+
+  backup_target_if_needed "${target}/${remaining}"
+}
+
+backup_stow_group() {
+  local target="$1"
+  shift
+  local pkg file relative
+  local -a files=()
+
+  for pkg in "$@"; do
+    [[ -d "${REPO_DIR}/${pkg}" ]] || continue
+    mapfile -d '' -t files < <(git -C "${REPO_DIR}" ls-files -z -- "${pkg}/")
+    wait "$!" || die "Unable to list tracked files for ${pkg}"
+
+    for file in "${files[@]}"; do
+      [[ -f "${REPO_DIR}/${file}" || -L "${REPO_DIR}/${file}" ]] || continue
+      relative="${file#"${pkg}"/}"
+      case "${relative}" in
+        .gitignore|*/.gitignore|.gitmodules|*/.gitmodules|.stow-local-ignore|README*|LICENSE*|COPYING*)
+          continue
+          ;;
+      esac
+      backup_stow_entry "${target}" "${relative}"
+    done
+  done
+}
+
+backup_stow_targets() {
+  backup_stow_group "${HOME}/.config" "${CONFIG_PACKAGES[@]}"
+  backup_stow_group "${HOME}" "${HOME_PACKAGES[@]}"
+  backup_stow_group "${HOME}/.local" "${LOCAL_PACKAGES[@]}"
 }
 
 stow_group() {
   local action="$1"
   local target="$2"
   shift 2
+  local pkg
+  local -a packages=()
 
-  (( $# > 0 )) || return 0
+  for pkg in "$@"; do
+    [[ -d "${REPO_DIR}/${pkg}" ]] && packages+=("${pkg}")
+  done
+
+  (( ${#packages[@]} > 0 )) || return 0
 
   if [[ "${action}" == "restow" ]]; then
-    info "Applying stow packages to ${target}: $*"
-    stow --no-folding --restow --dir "${REPO_DIR}" --target "${target}" "$@"
+    info "Applying stow packages to ${target}: ${packages[*]}"
+    stow --no-folding --restow --dir "${REPO_DIR}" --target "${target}" "${packages[@]}"
   else
-    info "Removing stow packages from ${target}: $*"
-    stow --no-folding --delete --dir "${REPO_DIR}" --target "${target}" "$@" || true
+    [[ -d "${target}" ]] || return 0
+    info "Removing stow packages from ${target}: ${packages[*]}"
+    stow --no-folding --delete --dir "${REPO_DIR}" --target "${target}" "${packages[@]}"
   fi
 }
 
 stow_packages() {
-  local config_packages=()
-  local home_packages=()
-  local local_packages=()
-
-  for pkg in alacritty btop dunst fastfetch hypr imv nano rofi shell waybar yazi; do
-    [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
-  done
-
-  for pkg in bash tmux zsh; do
-    [[ -d "${REPO_DIR}/${pkg}" ]] && home_packages+=("${pkg}")
-  done
-
-  [[ -d "${REPO_DIR}/local-bin" ]] && local_packages+=("local-bin")
-
-  stow_group restow "${HOME}/.config" "${config_packages[@]}"
-  stow_group restow "${HOME}" "${home_packages[@]}"
-  stow_group restow "${HOME}/.local" "${local_packages[@]}"
+  stow_group restow "${HOME}/.config" "${CONFIG_PACKAGES[@]}"
+  stow_group restow "${HOME}" "${HOME_PACKAGES[@]}"
+  stow_group restow "${HOME}/.local" "${LOCAL_PACKAGES[@]}"
 }
 
 unstow_packages() {
-  local config_packages=()
-  local home_packages=()
-  local local_packages=()
-
-  for pkg in alacritty btop dunst fastfetch hypr imv nano rofi shell waybar yazi; do
-    [[ -d "${REPO_DIR}/${pkg}" ]] && config_packages+=("${pkg}")
-  done
-
-  for pkg in bash tmux zsh; do
-    [[ -d "${REPO_DIR}/${pkg}" ]] && home_packages+=("${pkg}")
-  done
-
-  [[ -d "${REPO_DIR}/local-bin" ]] && local_packages+=("local-bin")
-
-  stow_group delete "${HOME}/.config" "${config_packages[@]}"
-  stow_group delete "${HOME}" "${home_packages[@]}"
-  stow_group delete "${HOME}/.local" "${local_packages[@]}"
+  stow_group delete "${HOME}/.config" "${CONFIG_PACKAGES[@]}"
+  stow_group delete "${HOME}" "${HOME_PACKAGES[@]}"
+  stow_group delete "${HOME}/.local" "${LOCAL_PACKAGES[@]}"
 }
