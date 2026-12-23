@@ -93,44 +93,44 @@ class CalendarPopup(Gtk.Window):
     def apply_css(self):
         css = b'''
         window {
-            background: #3B4252;
-            color: #ECEFF4;
-            border: 1px solid #88C0D0;
+            background: #24283B;
+            color: #C0CAF5;
+            border: 1px solid #7AA2F7;
             border-radius: 16px;
         }
         button {
-            background: #434C5E;
-            color: #ECEFF4;
-            border: 1px solid #4C566A;
+            background: #292E42;
+            color: #C0CAF5;
+            border: 1px solid #414868;
             border-radius: 10px;
             box-shadow: none;
             padding: 6px 10px;
         }
         button:hover {
-            background: #88C0D0;
-            color: #2E3440;
+            background: #7AA2F7;
+            color: #24283B;
         }
         label {
-            color: #ECEFF4;
+            color: #C0CAF5;
             font-weight: 700;
         }
         calendar {
             background: transparent;
-            color: #ECEFF4;
+            color: #C0CAF5;
             border: none;
         }
         calendar.header {
-            color: #88C0D0;
+            color: #7AA2F7;
         }
         calendar.button {
-            color: #ECEFF4;
+            color: #C0CAF5;
         }
         calendar.highlight {
-            color: #EBCB8B;
+            color: #E0AF68;
         }
         calendar:selected {
-            background: #88C0D0;
-            color: #2E3440;
+            background: #7AA2F7;
+            color: #24283B;
             border-radius: 8px;
         }
         '''

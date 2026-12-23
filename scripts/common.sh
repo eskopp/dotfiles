@@ -137,7 +137,7 @@ backup_target_if_needed() {
     return 0
   fi
 
-  rel="${target#${HOME}/}"
+  rel="${target#"${HOME}"/}"
   backup_path="${BACKUP_DIR}/${rel}"
   mkdir -p "$(dirname "${backup_path}")"
   mv "${target}" "${backup_path}"

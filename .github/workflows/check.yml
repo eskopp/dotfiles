@@ -1,0 +1,24 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: ShellCheck
+        run: |
+          shellcheck --shell=bash --severity=warning \
+            install.sh uninstall.sh scripts/*.sh bash/.bashrc shell/shell/common.sh \
+            $(grep -lE '^#!.*bash' local-bin/bin/*)
+
+      - name: Python syntax
+        run: python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' local-bin/bin/calendar-popup
