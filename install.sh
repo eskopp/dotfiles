@@ -34,10 +34,7 @@ install_required_packages() {
     xdg-desktop-portal-gtk \
     waybar \
     python-gobject \
-    foot \
     alacritty \
-    gnome-terminal \
-    foot-terminfo \
     dunst \
     rofi \
     thunar \
@@ -93,8 +90,6 @@ main() {
   cleanup_stale_dotfiles_symlinks
   backup_stow_targets
   stow_packages
-
-  bash "${REPO_DIR}/scripts/install_gnome_terminal.sh"
 
   info "Enabling NetworkManager"
   sudo systemctl enable --now NetworkManager
