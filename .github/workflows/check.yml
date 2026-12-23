@@ -22,3 +22,9 @@ jobs:
 
       - name: Python syntax
         run: python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' local-bin/bin/calendar-popup
+
+      - name: Installer regression tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y stow
+          bash tests/installer.sh
