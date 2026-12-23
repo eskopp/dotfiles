@@ -9,12 +9,13 @@ clone_or_update() {
   local repo_url="$1"
   local target_dir="$2"
 
-  if [[ -d "${target_dir}/.git" ]]; then
+  if [[ -d "${target_dir}/.git" || -f "${target_dir}/.git" ]]; then
     info "Updating $(basename "${target_dir}")"
     git -C "${target_dir}" pull --ff-only
+  elif [[ -e "${target_dir}" || -L "${target_dir}" ]]; then
+    die "Plugin path already exists and is not a Git checkout: ${target_dir}. Move it aside before retrying."
   else
     info "Cloning $(basename "${target_dir}")"
-    rm -rf "${target_dir}"
     git clone --depth=1 "${repo_url}" "${target_dir}"
   fi
 }
@@ -62,4 +63,6 @@ main() {
   info "Zsh setup finished"
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
